@@ -1,0 +1,305 @@
+# GUI Framework Documentation (`myGUI_7l.pde`)
+
+## Overview
+
+This Processing GUI framework provides a flexible system for creating interactive buttons, rectangles, and text elements with comprehensive state management, collision detection, and visual customization. The framework supports multiple button types with different behaviors and visual states.
+
+---
+
+## Core Classes
+
+### 1. **BaseRect**
+Base class for all rectangular UI elements providing geometry management and collision detection.
+
+#### **Key Methods:**
+- `setRect(xp, yp, xs, ys)` - Set position and size
+- `collidePoint(x, y)` - Check if point is inside rectangle
+- `collideRect(x, y, xs, ys)` - Check rectangle collision
+- `containsRect(x, y, xs, ys)` - Check if rectangle fully contains another
+- `rectDisplay()` - Draw the rectangle
+
+#### **Position/Size Setters:**
+- `setLeftTop(x, y)`, `setRightBottom(x, y)`, etc. - Set position from different corners
+- `setCenterXY(x, y)` - Set center position
+- `setSizeXY(x, y)`, `setSizeDiagonal(d)` - Set dimensions
+
+#### **Getters:**
+- `getLeft()`, `getRight()`, `getTop()`, `getBottom()` - Get edge positions
+- `getCenterX()`, `getCenterY()` - Get center coordinates
+- `getSizeX()`, `getSizeY()` - Get dimensions
+
+---
+
+### 2. **BaseButton** (extends BaseRect)
+Base class for all button types with state management and visual feedback.
+
+#### **Button States:**
+Index | State Name | Description
+------|------------|------------
+0 | "none" | Default/not hovered
+1 | "hovered" | Mouse over button
+2 | "pressed" | Button pressed
+3 | "pressedleft" | Left mouse button pressed
+4 | "pressedright" | Right mouse button pressed
+5 | "clicked" | Click completed
+6 | "clickedleft" | Left click completed
+7 | "clickedright" | Right click completed
+
+#### **Key Methods:**
+- `tick()` - Update button state (call in draw loop)
+- `display()` - Draw the button
+- `setValue(state)` - Set button state (0-5 or string)
+- `getValue()` - Get current state as string
+- `setLock(boolean)` - Enable/disable interaction
+- `setStrokeCol(color)`, `setStrokeWeight(weight)` - Configure border
+
+#### **Color Management:**
+- `setColorClass(Color)` - Set color scheme
+- `setErrorColor(color)` - Set error display color
+- `setColorNow(color)`, `setModeColNow(boolean)` - Manual color control
+- `antiCol()`, `antiChB()` - Get contrasting colors for text
+
+---
+
+### 3. **Button** (extends BaseButton)
+Standard clickable button with basic interaction.
+
+#### **Constructor:**
+```processing
+Button(String name, float xp, float yp, float xs, float ys)
+Button(String name, float[] positionSizeArray)
+```
+
+---
+
+### 4. **ButtonS** (extends BaseButton)
+Switch/selector button that cycles through multiple states.
+
+#### **Additional Properties:**
+- `switch_i` - Current selection index
+- `switch_min`, `switch_max` - Selection range
+- `switch_plusL`, `switch_plusR` - Step values for left/right clicks
+- `names[]` - Display names for each state
+
+#### **Key Methods:**
+- `setSwitchNames(String[])` - Set state names
+- `setMinSwitch(int)`, `setMaxSwitch(int)` - Set selection range
+- `setSwitchI(int)` - Set current selection
+
+#### **Behavior:**
+- Left click increments selection
+- Right click decrements selection
+- Wraps around at min/max boundaries
+
+---
+
+### 5. **ButtonT** (extends BaseButton)
+Toggle button with on/off states.
+
+#### **Additional Properties:**
+- `toggle` - Current toggle state
+- `chToggle` - True when toggle state changed
+- `toggleOn`, `toggleOff` - Display names for states
+- `disp_mode` - Display mode flag
+
+#### **Key Methods:**
+- `setNameToggle(onName, offName)` - Set state names
+- `setDisplayMode(boolean)` - Set display mode
+- `setToggle(boolean)` - Set toggle state
+- `getToggle()` - Get current state
+- `getChToggle()` - Check if state changed
+
+#### **Behavior:**
+- Click toggles between on/off states
+- Different color schemes for toggle states
+- Change detection via `chToggle`
+
+---
+
+### 6. **Color**
+Color management class for consistent UI theming.
+
+#### **Constructor:**
+```processing
+Color()  // Default colors
+Color(baseColor, styleIndex)  // Specific style
+```
+
+#### **Key Methods:**
+- `standartColorase(baseColor, style)` - Apply predefined scheme
+- `randomColorase()` - Generate random colors
+- `getColor(index)` - Get color by index (0-7)
+- `setColor(color, index)` - Set specific color
+
+#### **Color Index Mapping:**
+- 0-3: Normal button states (none, hover, pressed, clicked)
+- 4-7: Toggle button states (additional variants)
+
+---
+
+### 7. **Text**
+Text rendering with alignment and auto-sizing.
+
+#### **Key Methods:**
+- `display(text, x, y)` - Draw text at position
+- `display(text, x, y, maxWidth, maxHeight)` - Draw with size constraints
+- `setSize(size)` - Set font size
+- `setAlign(horizontal, vertical)` - Set text alignment
+- `setColor(color)` - Set text color
+
+#### **Auto-sizing:**
+- `autoReSizeMode(lessX, moreX, lessY, moreY)` - Control resize behavior
+- Automatically adjusts font size to fit within bounds
+
+---
+
+### 8. **GC** (Global Controller)
+Static class managing global input states.
+
+#### **Key Methods:**
+- `mouseStartPressed()` - Call in `mousePressed()` event
+- `mouseReleased()` - Call in `mouseReleased()` event
+- `mouseWheel(count)` - Call in `mouseWheel()` event
+- `drawClose()` - Call at end of `draw()` loop
+
+#### **State Getters:**
+- `is_mouseAccess()` - Check if mouse input is available
+- `is_mouseReleased()` - Check for mouse release
+- `is_mouseStartPressed()` - Check for mouse press start
+- `get_mouseWheel()` - Get wheel movement
+
+---
+
+## Utility Functions
+
+### `stateName()`
+Convert between state names and indices:
+```processing
+int stateName("clickedleft")  // Returns 6
+String stateName(3)           // Returns "2L"
+```
+
+### `GCnorm()`
+Clamp value between min and max:
+```processing
+GCnorm(value, min, max)
+```
+
+### `test_contane()`
+Check if string exists in array (case-sensitive):
+```processing
+test_contane(stringArray, searchString)
+```
+
+---
+
+## Setup and Usage
+
+### 1. **Basic Setup**
+```processing
+ArrayList<Button> bList = new ArrayList<Button>();
+
+void setup() {
+  size(800, 600);
+  
+  // Create buttons
+  Button btn1 = new Button("Test", 100, 100, 100, 50);
+  ButtonT toggleBtn = new ButtonT("Toggle", 250, 100, 100, 50);
+  ButtonS switchBtn = new ButtonS("Switch", 400, 100, 100, 50);
+  
+  // Configure buttons
+  toggleBtn.setNameToggle("ON", "OFF");
+  switchBtn.setSwitchNames(new String[]{"Opt1", "Opt2", "Opt3"});
+  
+  // Add to list
+  bList.add(btn1);
+  bList.add(toggleBtn);
+  bList.add(switchBtn);
+}
+
+void draw() {
+  background(220);
+  
+  // Update and display all buttons
+  for (Button btn : bList) {
+    btn.tick();
+    btn.display();
+  }
+  
+  GC.drawClose();  // Reset input states
+}
+
+// Input handlers (required for GC)
+void mousePressed() { GC.mouseStartPressed(); }
+void mouseReleased() { GC.mouseReleased(); }
+void mouseWheel(MouseEvent event) { GC.mouseWheel(event.getCount()); }
+```
+
+### 2. **Event Handling**
+```processing
+void draw() {
+  // ... update and display ...
+  
+  // Check button states
+  if (btn1.getState("clickedleft")) {
+    println("Button 1 clicked!");
+  }
+  
+  if (toggleBtn.getChToggle()) {
+    println("Toggle changed to: " + toggleBtn.getToggle());
+  }
+  
+  if (switchBtn.getSwitchI() != switchBtn.getPswitchI()) {
+    println("Switch changed to: " + switchBtn.getSwitchNames(switchBtn.getSwitchI()));
+  }
+}
+```
+
+### 3. **Styling**
+```processing
+// Create color scheme
+Color btnColors = new Color(color(100, 150, 255), 0);
+
+// Apply to buttons
+btn1.setColorClass(btnColors);
+btn1.setStrokeCol(color(0));
+btn1.setStrokeWeight(2);
+
+// Text styling
+Text btnText = new Text();
+btnText.setSize(14);
+btnText.setAlign(CENTER, CENTER);
+btnText.setColor(btn1.antiChB());
+```
+
+---
+
+## State Flow Diagram
+
+```
+Mouse Over ─┬─→ Hover (state 1)
+            ├─→ Press (state 2) ─┬─→ Left Press (state 3) ──→ Left Click (state 6)
+            │                    └─→ Right Press (state 4) ─→ Right Click (state 7)
+            └─→ No Action ────────→ None (state 0)
+```
+
+---
+
+## Best Practices
+
+1. **Call `GC.drawClose()`** at the end of every `draw()` loop
+2. **Implement required input handlers** for mouse events
+3. **Use `tick()` before `display()`** for proper state updates
+4. **Check `chToggle` for ButtonT** to detect state changes
+5. **Use `antiCol()`/`antiChB()`** for readable text on colored backgrounds
+6. **Set reasonable `switch_min`/`switch_max`** for ButtonS elements
+
+---
+
+## Notes
+
+- The framework uses Processing's coordinate system (origin at top-left)
+- All color values use Processing's `color()` function format
+- Button states are updated based on global mouse input via GC
+- Text auto-sizing can be disabled for manual control
+- Rectangle collision uses inclusive boundaries (edges count as inside)

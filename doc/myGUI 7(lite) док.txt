@@ -1,0 +1,100 @@
+//моя GUI библиотека 7 версии, но вырезаны классы: visualRect, listener, slider; интерфейс AllButton.
+
+//шаблон:              (необходимо для работы)
+void mousePressed() {GC.mouseStartPressed();}
+void mouseReleased() {GC.mouseReleased();}
+void mouseWheel(MouseEvent event) {GC.mouseWheel(event.getCount());}
+
+void draw() {
+
+	GC.drawClose();       (в конце цикла)
+} 
+
+
+
+структура:
+
+
+			static GC 
+			     |
+                            \/                                      
+BaseRect     ->    BaseButton  ->  {Button(added only Constructor), ButtonT(toggle), ButtonS(switch)}
+			 /\          /\
+			  |            |
+		       Text     Color
+
+
+BaseRect:
+	(pos and size)      setRect(int[4]    or    int, int, int, int)
+	(pos)                    setLeftTop(int, int)    or    LeftBottom, RightTop, RightBotton
+	(pos)                    setLeft(int)    or    Right, Top, Bottom
+	(pos)                    setCenterXY(int, int)    or    SizeXY
+	(size)                    setSizeX(int)    or    SizeY, CenterX, CenterY
+	(size)                    setSizeDiagonalX(int(diag), int(lock size))     or     SizeDiagonalX
+	
+	(pos)                    int[4] get_pXYsXY()
+	(pos)                    int getLeft()    or    Right, Top, Buttom
+	(pos)                    int getCenterX()    or    CenterY
+	(pos)                    int getSizeX()     or     SizeY
+	
+	(diagonal size)    int getDiagonal()
+		
+	(pos)                    boolean collidePoint(int, int)
+	(pos and size)      boolean collideRect(int[4]    or    int, int, int, int)
+	(pos and size)      boolean containsRect(int[4]    or    int, int, int, int)	
+	
+	
+Color:
+	*n_idx  =  uses 4  for single botton   and   5, 8   for   toggle botton
+	
+	Color(None    or    int(idxColor(0-24)), int(idxFunc(0-1))) 	
+	
+	int(color) colorPalette(int(idx(0-24)))                (convert idx to color)
+	
+	standartColorase(int(color), int[n_idx])
+	standartColorase(int(color), idx(0-1))
+	randomColorase()
+	
+	(color)                 int  getColor(int)                                                                                           
+	(color array)       int[n_idx] getList()                                                                                       
+	
+	(color array)       setList(int[n_idx])
+	(color)                setColor(int(color), int(idx))                                                                     	
+	
+BaseBotton and Button:
+	*boolean array[8] - state button
+	*'boolean array[8] - pstate button update in func tick()
+	**String - name in "test.txt", for *, *'
+	
+	constructor: Button(String(name), int, int, int, int     or     String, int[4])
+	
+	tick()        (call every draw())
+	display()  (call every draw())
+	
+	setColorClass(Color (myGUI class))
+	
+	(text)               setButtonName(String)                                                                             
+	(text)               String getButtonName()                                                                           
+	
+	setColorNow(int )                                       (if modeColNow == true)
+	int getColorNow()                                      (anyways)
+	setModeColNow(boolean)                        (stock is false)
+	
+	(boolean array*)        setState(boolean[])                                                                                   
+	(boolean value in *)   setState(int(idx(0-7)), boolean    or    String**, boolean)
+	
+	(boolean array*)        boolean[] getState()
+	(boolean value in *)   boolean getState(int(idx(0-7))    or   String**)
+		
+	(boolean array*')       boolean[] getPstate()                                                                               
+	(boolean value in *')  boolean getPstate(int(idx(0-7))    or   String**)	
+	
+	unlock(), lock()
+	
+	setLock(boolean)
+	boolean getLock()
+	
+	setStrokeCol(int)
+	setStrokeWeight(int)
+	
+	colorNowUpdate()
